@@ -1,4 +1,4 @@
-package day02.initial
+package _2025.day02.initial
 
 import java.io.File
 import kotlin.math.ceil

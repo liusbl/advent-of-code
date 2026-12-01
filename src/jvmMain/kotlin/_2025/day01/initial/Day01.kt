@@ -1,4 +1,4 @@
-package day01.initial
+package _2025.day01.initial
 
 import java.io.File
 

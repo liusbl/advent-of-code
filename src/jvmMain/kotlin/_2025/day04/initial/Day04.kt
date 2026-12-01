@@ -1,10 +1,10 @@
-package day04.initial
+package _2025.day04.initial
 
 import _2023.day11.initial.Grid
 import _2023.day11.initial.Location
 import _2023.day11.initial.rotate
 import _2023.day11.initial.toPrintableString
-import day04.initial.Image.*
+import _2025.day04.initial.Image.*
 import java.io.File
 
 fun main() {
