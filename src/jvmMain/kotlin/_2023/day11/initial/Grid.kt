@@ -18,6 +18,19 @@ fun <T> Grid<T>.inBounds(row: Int, column: Int): Boolean =
             row < rowList.size &&
             column < columnList.size
 
+// TODO indexUpdated
+fun <T> Grid<T>.containsDiagonally(row: Int, column: Int, item: T): Boolean {
+
+    return if (inBounds(row, column)) {
+        val location = rowList[row][column]
+        val newRow = rowList[row].set(column, location.copy(value = transform(location.value)))
+        val newRowList = rowList.set(row, newRow)
+        Grid(newRowList.flatten())
+    } else {
+        this
+    }
+}
+
 fun <T> Grid<T>.move(
     fromRow: Int,
     fromColumn: Int,
