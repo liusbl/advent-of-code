@@ -10,7 +10,8 @@ fun main() {
 
     // Started: 2026-12-04 16:07
     // Paused: 2026-12-04 16:18
-    // Finished:
+    // Started: 2026-12-04 17:00
+    // Finished: 2026-12-04 17:14
     // Solution:
     solvePart2()
 }
@@ -81,13 +82,19 @@ private fun doThing(barcode: String): String {
         val segment = segmentList[index]
         if (segment != '?') {
             sequence += segment
+            println("State: Color $segment. Index: $index. Checking sequence: $sequence")
+            println("${barcode.toMutableList().apply { this[index] = this[index].toString().capitalize()[0] }}")
             val valid = isSequenceValid(barcode, sequence)
             if (valid) {
                 return sequence
             }
         } else {
+            println("-----")
+            println("State: Question mark. Index: $index. Iterate colors.")
+            println("${barcode.toMutableList().apply { this[index] = this[index].toString().capitalize()[0] }}")
             colors.forEach { color ->
                 val tempSequence = sequence + color
+                println("State: Iterating through colors. Index: $index, Checking sequence: $tempSequence")
                 val valid = isSequenceValid(barcode, tempSequence)
                 if (valid) {
                     return tempSequence
