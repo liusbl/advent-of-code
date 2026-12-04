@@ -12,6 +12,7 @@ fun main() {
     // Paused: 2026-12-04 16:18
     // Started: 2026-12-04 17:00
     // Paused: 2026-12-04 17:25
+    // Started: 2026-12-04 21:05
     // Finished:
     // Solution:
     solvePart2()
@@ -61,17 +62,6 @@ private fun shortestSequenceNoHidden(barcode: String): String {
         }
     }
     error("No shortest sequence found for $barcode")
-}
-
-fun solvePart2() {
-    val input = File("src/jvmMain/kotlin/day04/input/input_part2_test.txt")
-    val barcode = input.readLines().joinToString(separator = "") { it.trim() }
-
-    val result = "result"
-
-//    println(doThing(barcode))
-
-    println(dfs("", barcode))
 }
 
 private fun doThing(barcode: String): String {
@@ -127,21 +117,44 @@ fun isSequenceValid(barcode: String, sequence: String): Boolean {
     return !invalid
 }
 
-fun dfs(sequence: String, barcode: String): String {
+fun solvePart2() {
+    val input = File("src/jvmMain/kotlin/day04/input/input_part2_test.txt")
+//    val barcode = input.readLines().joinToString(separator = "") { it.trim() }
+    val barcode = "o??v???y"
+
+    val result = "result"
+
+    println(dfs("", barcode))
+}
+
+fun dfs(sequence: String, barcode: String): String? {
+    println("Testing sequence: $sequence")
     val colors = "roygbv"
-    barcode.forEach { segment ->
+
+    if (sequence.length > barcode.length) return null
+
+    // First - test sequence.
+
+    val valid = barcode.withIndex().all { (index, segment) ->
+        if (segment == '?') {
+            true
+        } else {
+            sequence.isNotBlank() && sequence[index % sequence.length] == segment
+        }
+    }
+
+    if (valid) {
+        return sequence
+    }
+
+    barcode.forEachIndexed { index, segment ->
+        println("Index: $index")
         if (segment != '?') {
-            return sequence + segment
+            println("Sequence update: $sequence")
+            return dfs(sequence + segment, barcode)
         } else {
             colors.forEach { color ->
-                //TODO
-
-
-                if (isSequenceValid(barcode, sequence)) {
-                    return sequence
-                } else {
-                    return dfs(sequence + color, barcode)
-                }
+                return dfs(sequence + color, barcode.replaceFirst('?', color))
             }
         }
     }
