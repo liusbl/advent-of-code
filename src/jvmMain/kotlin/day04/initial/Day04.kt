@@ -6,12 +6,13 @@ fun main() {
     // Started: 2026-12-04 15:18
     // Finished: 2026-12-05 15:49
     // Solution: 7968
-    solvePart1()
+//    solvePart1()
 
-    // Started:
+    // Started: 2026-12-04 16:07
+    // Paused: 2026-12-04 16:18
     // Finished:
     // Solution:
-    //solvePart2()
+    solvePart2()
 }
 
 fun solvePart1() {
@@ -62,9 +63,56 @@ private fun shortestSequenceNoHidden(barcode: String): String {
 
 fun solvePart2() {
     val input = File("src/jvmMain/kotlin/day04/input/input_part2_test.txt")
-    val lines = input.readLines()
+    val barcode = input.readLines().joinToString(separator = "") { it.trim() }
 
     val result = "result"
 
-    println(result)
+    println(doThing(barcode))
+}
+
+private fun doThing(barcode: String): String {
+    var sequence = ""
+    val colors = "roygbv"
+
+    var index = 0;
+    val segmentList = barcode.toMutableList()
+
+    while (index < segmentList.size - 1) {
+        val segment = segmentList[index]
+        if (segment != '?') {
+            sequence += segment
+            val valid = isSequenceValid(barcode, sequence)
+            if (valid) {
+                return sequence
+            }
+        } else {
+            colors.forEach { color ->
+                val tempSequence = sequence + color
+                val valid = isSequenceValid(barcode, tempSequence)
+                if (valid) {
+                    return tempSequence
+                }
+            }
+        }
+
+        index++
+    }
+
+    error("NO FOUND")
+}
+
+fun isSequenceValid(barcode: String, sequence: String): Boolean {
+    val invalid = barcode.withIndex().any { (index, segment) ->
+        if (segment == '?') return false
+
+        val sequenceColor = sequence[index % sequence.length]
+
+        if (sequenceColor == segment) {
+            return false
+        } else {
+            return true
+        }
+    }
+
+    return !invalid
 }
