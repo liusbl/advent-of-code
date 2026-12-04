@@ -68,7 +68,9 @@ fun solvePart2() {
 
     val result = "result"
 
-    println(doThing(barcode))
+//    println(doThing(barcode))
+
+    println(dfs("", barcode))
 }
 
 private fun doThing(barcode: String): String {
@@ -122,4 +124,26 @@ fun isSequenceValid(barcode: String, sequence: String): Boolean {
     }
 
     return !invalid
+}
+
+fun dfs(sequence: String, barcode: String): String {
+    val colors = "roygbv"
+    barcode.forEach { segment ->
+        if (segment != '?') {
+            return sequence + segment
+        } else {
+            colors.forEach { color ->
+                //TODO
+
+
+                if (isSequenceValid(barcode, sequence)) {
+                    return sequence
+                } else {
+                    return dfs(sequence + color, barcode)
+                }
+            }
+        }
+    }
+
+    error("NONON")
 }
