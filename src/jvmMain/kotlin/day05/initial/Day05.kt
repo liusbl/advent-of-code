@@ -4,8 +4,8 @@ import java.io.File
 
 fun main() {
     // Started: 2026-12-06 19:42
-    // Finished:
-    // Solution:
+    // Finished: 2026-12-06 20:22
+    // Solution: 17893
     solvePart1()
 
     // Started:
@@ -15,12 +15,41 @@ fun main() {
 }
 
 fun solvePart1() {
-    val input = File("src/jvmMain/kotlin/day05/input/input_part1_test.txt")
+    val input = File("src/jvmMain/kotlin/day05/input/input.txt")
     val line = input.readLines()[0]
 
     val operationList = parse(line)
 
-    println(operationList)
+    var operationSequenceList = mutableListOf<List<Operation>>()
+
+    for (a in operationList) {
+        operationSequenceList.add(listOf(a))
+    }
+
+    for (a in operationList) {
+        for (b in operationList) {
+            operationSequenceList.add(listOf(a, b))
+        }
+    }
+
+    for (a in operationList) {
+        for (b in operationList) {
+            for (c in operationList) {
+                operationSequenceList.add(listOf(a, b, c))
+            }
+        }
+    }
+
+    val uniqueNumbers = operationSequenceList.map { sequence ->
+        sequence.fold(0) { acc, next ->
+            next.modify(acc)
+        }
+    }.distinct()
+        .sorted()
+
+    println(uniqueNumbers)
+
+    println(uniqueNumbers.sum())
 }
 
 private fun parse(line: String): List<Operation> {
@@ -52,7 +81,7 @@ private sealed interface Operation {
     }
 
     object Backspace : Operation {
-        override fun modify(input: Int) = input.toString().drop(1).toIntOrNull() ?: 0
+        override fun modify(input: Int) = input.toString().dropLast(1).toIntOrNull() ?: 0
     }
 }
 
@@ -69,6 +98,7 @@ private fun Operation(input: String): Operation {
                 .map { it.toInt() }
             Operation.Convert(from, to)
         }
+
         input == "[oct]" -> Operation.Octet
         input == "[bksp]" -> Operation.Backspace
         else -> error("Invalid operation input: $input")
