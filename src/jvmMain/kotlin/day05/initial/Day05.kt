@@ -18,11 +18,9 @@ fun solvePart1() {
     val input = File("src/jvmMain/kotlin/day05/input/input_part1_test.txt")
     val line = input.readLines()[0]
 
-    val a = parse(line)
+    val operationList = parse(line)
 
-    val result = a
-
-    println(result)
+    println(operationList)
 }
 
 private fun parse(line: String): List<Operation> {
@@ -30,17 +28,32 @@ private fun parse(line: String): List<Operation> {
 }
 
 private sealed interface Operation {
-    data class Append(val number: Int) : Operation
+    fun modify(input: Int): Int
 
-    data class Multiply(val number: Int) : Operation
+    data class Append(val number: Int) : Operation {
+        override fun modify(input: Int) = "$input$number".toInt()
+    }
 
-    data class Divide(val number: Int) : Operation
+    data class Multiply(val number: Int) : Operation {
+        override fun modify(input: Int) = input * number
+    }
 
-    data class Convert(val from: Int, val to: Int) : Operation
+    data class Divide(val number: Int) : Operation {
+        override fun modify(input: Int) = input / number
+    }
 
-    object Octet : Operation
+    data class Convert(val from: Int, val to: Int) : Operation {
+        override fun modify(input: Int) =
+            input.toString().replace(from.toString(), to.toString()).toInt()
+    }
 
-    object Backspace : Operation
+    object Octet : Operation {
+        override fun modify(input: Int) = input.toString(8).toInt()
+    }
+
+    object Backspace : Operation {
+        override fun modify(input: Int) = input.toString().drop(1).toIntOrNull() ?: 0
+    }
 }
 
 private fun Operation(input: String): Operation {
