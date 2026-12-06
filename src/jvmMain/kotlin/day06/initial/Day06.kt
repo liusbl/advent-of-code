@@ -7,6 +7,7 @@ fun main() {
     // Started: 2026-12-06 13:42
     // Paused: 2026-12-06 14:26
     // Started: 2026-12-06 23:25
+    // Started: 2026-12-07 01:22
     // Solution:
     solvePart1()
 
@@ -59,7 +60,7 @@ fun solvePart1() {
 
     val result = "result"
 
-    println(result)
+//    println(result)
 
 
     val grid = Grid(emptyList())
@@ -70,55 +71,64 @@ fun solvePart1() {
     println(
         grid.putSquareOnGrid(
             listOf(
-                Connection(1, 2),
-                Connection(1, 3),
-                Connection(2, 4),
-                Connection(3, 4),
-            )
-        ).toDisplayString()
-    )
-
-    println(
-        grid.putSquareOnGrid(
-            listOf(
-                Connection(1, 3),
-                Connection(1, 2),
-                Connection(2, 4),
-                Connection(3, 4),
-            )
-        ).toDisplayString()
-    )
-
-    println(
-        grid.putSquareOnGrid(
-            listOf(
-                Connection(1, 3),
                 Connection(3, 4),
                 Connection(1, 2),
                 Connection(2, 4),
-            )
-        ).toDisplayString()
-    )
-
-    println(
-        grid.putSquareOnGrid(
-            listOf(
-                Connection(2, 4),
                 Connection(1, 3),
-                Connection(3, 4),
-                Connection(1, 2),
             )
-        ).toDisplayString()
-    )
-
-    println(
-        Grid(
-            listOf(
-                Point(-1, -2, 5),
-                Point(2, 3, 6)
+        )
+            .putSquareOnGrid(
+                listOf(
+                    Connection(4, 5),
+                    Connection(5, 6),
+                    Connection(3, 4),
+                    Connection(3, 6),
+                )
             )
-        ).toDisplayString()
+            .toDisplayString()
     )
+//
+//    println(
+//        grid.putSquareOnGrid(
+//            listOf(
+//                Connection(1, 3),
+//                Connection(1, 2),
+//                Connection(2, 4),
+//                Connection(3, 4),
+//            )
+//        ).toDisplayString()
+//    )
+//
+//    println(
+//        grid.putSquareOnGrid(
+//            listOf(
+//                Connection(1, 3),
+//                Connection(3, 4),
+//                Connection(1, 2),
+//                Connection(2, 4),
+//            )
+//        ).toDisplayString()
+//    )
+//
+//    println(
+//        grid.putSquareOnGrid(
+//            listOf(
+//                Connection(2, 4),
+//                Connection(1, 3),
+//                Connection(3, 4),
+//                Connection(1, 2),
+//            )
+//        ).toDisplayString()
+//    )
+//
+//    println(
+//        Grid(
+//            listOf(
+//                Point(-1, -2, 5),
+//                Point(2, 3, 6)
+//            )
+//        ).toDisplayString()
+//    )
 
 //    println(
 //        emptyList<String>()
@@ -146,7 +156,9 @@ private data class Connection(
 /**
  * connectionList size must be 4
  * they must be pre-verified to be connected via a square
+ * they must be connected in two points to an already added square (or the grid must be empty)
  */
+@Suppress("DuplicatedCode")
 private fun Grid.putSquareOnGrid(connectionList: List<Connection>): Grid {
     return if (pointList.isEmpty()) {
         // Put at 0,0 -- 0,1 -- 1,0 -- 1,0
@@ -166,8 +178,8 @@ private fun Grid.putSquareOnGrid(connectionList: List<Connection>): Grid {
 
         val point3Connection = connectionList.first {
             it != firstConnection &&
-                    it.firstId == firstConnection.firstId ||
-                    it.secondId == firstConnection.firstId
+                    (it.firstId == firstConnection.firstId ||
+                            it.secondId == firstConnection.firstId)
         }
 
         val point3Id = if (point3Connection.firstId == firstConnection.firstId) {
@@ -196,7 +208,72 @@ private fun Grid.putSquareOnGrid(connectionList: List<Connection>): Grid {
             )
         )
     } else {
-        TODO()
+        // Find possible square start
+        // Should always be 2
+        val (point1, point2) = pointList.filter { point ->
+            connectionList.any { it.firstId == point.id || it.secondId == point.id }
+        }
+
+        val point4Connection = connectionList.first {
+            it.firstId != point1.id && it.secondId != point1.id
+        }
+
+        val point4Id = if (point4Connection.firstId == point2.id) {
+            point4Connection.secondId
+        } else {
+            point4Connection.firstId
+        }
+
+        val allInputIds = connectionList.flatMap { listOf(it.firstId, it.secondId) }
+        val allResultIds = listOf(point1.id, point2.id, point4Id)
+        val point3Id = allInputIds.first { !allResultIds.contains(it) } // TODO
+
+        // Now need to put point4 orthogonally from point1, with respect of point2
+
+        // 1       1 || 2 4   4 2 || 1 2     4 || 2 1   4
+        // 2 4   4 2 || 1       1 ||   4   1 2 || 4     2 1
+
+        val point3: Point
+        val point4: Point
+
+        if (point1.x == point2.x) {
+            val commonX = point1.x
+            val rightPoint3 = Point(x = commonX + 1, y = point1.y, id = point3Id)
+            if (pointList.any { it.x == rightPoint3.x && it.y == rightPoint3.y }) {
+                val leftPoint3 = Point(x = commonX - 1, y = point1.y, id = point3Id)
+                point3 = leftPoint3
+
+                val leftPoint4 = Point(x = commonX - 1, y = point2.y, id = point4Id)
+                point4 = leftPoint4
+            } else {
+                point3 = rightPoint3
+
+                val rightPoint4 = Point(x = commonX + 1, y = point2.y, id = point4Id)
+                point4 = rightPoint4
+            }
+        } else if (point1.y == point2.y) {
+            val commonY = point1.y
+            val downPoint3 = Point(x = point1.x, y = commonY - 1, id = point3Id)
+            if (pointList.any { it.x == downPoint3.x && it.y == downPoint3.y }) {
+                val upPoint3 = Point(x = point1.x, y = commonY + 1, id = point3Id)
+                point3 = upPoint3
+
+                val upPoint4 = Point(x = point2.x, y = commonY + 1, id = point4Id)
+                point4 = upPoint4
+            } else {
+                point3 = downPoint3
+
+                val downPoint4 = Point(x = point2.x, y = commonY - 1, id = point4Id)
+                point4 = downPoint4
+            }
+        } else {
+            error(
+                "Either x or y must be the same, otherwise this is not a square. " +
+                        "pointList: $pointList. connectionList: $connectionList"
+            )
+        }
+
+        copy(pointList = (pointList + listOf(point3, point4)).distinct())
     }
 }
 
@@ -264,7 +341,8 @@ private fun List<String>.setText(
         val line = newLines[indexY]
         val paddedText = text.padStart(maxTextSize, '0')
         val indexX = (maxTextSize + separatorSize) * x
-        val newLine = line.replaceRange(startIndex = indexX, endIndex = indexX + paddedText.length, replacement = paddedText)
+        val newLine =
+            line.replaceRange(startIndex = indexX, endIndex = indexX + paddedText.length, replacement = paddedText)
         newLines.set(indexY, newLine)
     } else {
         val indexY = lines.size - y - 1
@@ -274,7 +352,8 @@ private fun List<String>.setText(
 
         val indexX = (maxTextSize + separatorSize) * x
 
-        val newLine = line.replaceRange(startIndex = indexX, endIndex = indexX + paddedText.length, replacement = paddedText)
+        val newLine =
+            line.replaceRange(startIndex = indexX, endIndex = indexX + paddedText.length, replacement = paddedText)
 
         lines.set(indexY, newLine)
     }
