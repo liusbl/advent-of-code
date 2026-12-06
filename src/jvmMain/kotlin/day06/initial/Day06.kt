@@ -71,6 +71,8 @@ private fun Grid.putConnectionOnGrid(connection: Connection): Grid {
             } else if (point.id == connection.secondId) {
                 // connect first point
             }
+
+            false
         } ?: error("Not possible to connect. Investigate. Connection: $connection. Grid: $this.")
 
         this
