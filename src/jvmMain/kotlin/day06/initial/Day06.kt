@@ -1,10 +1,12 @@
 package day06.initial
 
+import util.set
 import java.io.File
 
 fun main() {
-    // Started: 13:42
-    // Finished: 14:26
+    // Started: 2026-12-06 13:42
+    // Paused: 2026-12-06 14:26
+    // Started: 2026-12-06 23:25
     // Solution:
     solvePart1()
 
@@ -15,7 +17,7 @@ fun main() {
 }
 
 fun solvePart1() {
-    val input = File("src/jvmMain/kotlin/day06/input/input_part1_test.txt")
+    val input = File("src/jvmMain/kotlin/day06/input/input.txt")
     val lines = input.readLines()
 
     /**
@@ -28,15 +30,102 @@ fun solvePart1() {
      * 8-3
      */
 
-    // Repeat this until no more progress
-
     val connectionList = parse(lines)
 
-    // Take those that have count=4 first
+    println(connectionList.joinToString(separator = "\n"))
+
+    // Just find connected squares and start drawing those.
+
+    // I observed that id=1 has 4 connectors on left side, so that's easy to start with.
+    // 1 connects with 366, 623, 1167 and 1544.
+    // I need to find the correct corner, therefore I need to search for a connection
+    //   between two of those four numbers.
+
+    val ones = connectionList.take(4)
+
+    val oneConnectors = ones.map { it.secondId }
+
+    val a = oneConnectors[0]
+    val aCon = connectionList.find {
+        if (it.firstId == 1) false
+
+        it.firstId == a || it.secondId == a
+    }
+
+    oneConnectors.forEach { oneConnector ->
+//        if ()
+    }
+
 
     val result = "result"
 
     println(result)
+
+
+    val grid = Grid(emptyList())
+
+//    1 3  1 2  2 1  3 1  2 4  3 4  4 3  4 2
+//    2 4  3 4  4 3  4 2  1 3  1 2  2 1  3 1
+
+    println(
+        grid.putSquareOnGrid(
+            listOf(
+                Connection(1, 2),
+                Connection(1, 3),
+                Connection(2, 4),
+                Connection(3, 4),
+            )
+        ).toDisplayString()
+    )
+
+    println(
+        grid.putSquareOnGrid(
+            listOf(
+                Connection(1, 3),
+                Connection(1, 2),
+                Connection(2, 4),
+                Connection(3, 4),
+            )
+        ).toDisplayString()
+    )
+
+    println(
+        grid.putSquareOnGrid(
+            listOf(
+                Connection(1, 3),
+                Connection(3, 4),
+                Connection(1, 2),
+                Connection(2, 4),
+            )
+        ).toDisplayString()
+    )
+
+    println(
+        grid.putSquareOnGrid(
+            listOf(
+                Connection(2, 4),
+                Connection(1, 3),
+                Connection(3, 4),
+                Connection(1, 2),
+            )
+        ).toDisplayString()
+    )
+
+    println(
+        Grid(
+            listOf(
+                Point(-1, -2, 5),
+                Point(2, 3, 6)
+            )
+        ).toDisplayString()
+    )
+
+//    println(
+//        emptyList<String>()
+//            .setText(1, 1, 2, 3, "ABC")
+//            .setText(3, 2, 2, 3, "BB")
+//            .joinToString("\n")
+//    )
 }
 
 private data class Grid(
@@ -53,6 +142,63 @@ private data class Connection(
     val firstId: Int,
     val secondId: Int
 )
+
+/**
+ * connectionList size must be 4
+ * they must be pre-verified to be connected via a square
+ */
+private fun Grid.putSquareOnGrid(connectionList: List<Connection>): Grid {
+    return if (pointList.isEmpty()) {
+        // Put at 0,0 -- 0,1 -- 1,0 -- 1,0
+
+        val firstConnection = connectionList[0]
+        val point1 = Point(
+            x = 0,
+            y = 0,
+            id = firstConnection.firstId
+        )
+
+        val point2 = Point(
+            x = 1,
+            y = 0,
+            id = firstConnection.secondId
+        )
+
+        val point3Connection = connectionList.first {
+            it != firstConnection &&
+                    it.firstId == firstConnection.firstId ||
+                    it.secondId == firstConnection.firstId
+        }
+
+        val point3Id = if (point3Connection.firstId == firstConnection.firstId) {
+            point3Connection.secondId
+        } else {
+            point3Connection.firstId
+        }
+
+        val point3 = Point(
+            x = 0,
+            y = 1,
+            id = point3Id
+        )
+
+        val allInputIds = connectionList.flatMap { listOf(it.firstId, it.secondId) }
+        val allResultIds = listOf(point1, point2, point3).map { it.id }
+
+        val point4 = Point(
+            x = 1,
+            y = 1,
+            id = allInputIds.first { !allResultIds.contains(it) }
+        )
+        copy(
+            pointList = listOf(
+                point1, point2, point3, point4
+            )
+        )
+    } else {
+        TODO()
+    }
+}
 
 private fun Grid.putConnectionOnGrid(connection: Connection): Grid {
     return if (pointList.isEmpty()) {
@@ -79,8 +225,59 @@ private fun Grid.putConnectionOnGrid(connection: Connection): Grid {
     }
 }
 
-private fun Grid.toDisplayString() {
-    // Not easy
+private fun Grid.toDisplayString(): String {
+    // Normalize point list to start at 0,0
+
+    val minX = pointList.minBy { it.x }.x
+    val minY = pointList.minBy { it.y }.y
+    val min = minOf(minX, minY)
+
+    val normalizedPointList = pointList.map { point ->
+        point.copy(x = point.x - min, y = point.y - min)
+    }
+    println("BEFORE: $pointList")
+    println("AFTER: $normalizedPointList")
+
+    val lines = normalizedPointList.fold(emptyList<String>()) { acc, next ->
+        acc.setText(next.x, next.y, 3, 4, next.id.toString())
+    }
+
+    return lines.joinToString(separator = "\n")
+}
+
+private fun List<String>.setText(
+    x: Int,
+    y: Int,
+    separatorSize: Int,
+    maxTextSize: Int,
+    text: String
+): List<String> {
+    val lines = this
+    return if (y > lines.size - 1) {
+        // Add more empty lines
+        val additionalLines = List(y - (lines.size - 1)) {
+            "${"X".repeat(maxTextSize)}${" ".repeat(separatorSize)}".repeat(10000)
+        }
+        val newLines = additionalLines + lines
+        val indexY = newLines.size - y - 1
+
+        val line = newLines[indexY]
+        val paddedText = text.padStart(maxTextSize, '0')
+        val indexX = (maxTextSize + separatorSize) * x
+        val newLine = line.replaceRange(startIndex = indexX, endIndex = indexX + paddedText.length, replacement = paddedText)
+        newLines.set(indexY, newLine)
+    } else {
+        val indexY = lines.size - y - 1
+        val line = lines[indexY]
+
+        val paddedText = text.padStart(maxTextSize, '0')
+
+        val indexX = (maxTextSize + separatorSize) * x
+
+        val newLine = line.replaceRange(startIndex = indexX, endIndex = indexX + paddedText.length, replacement = paddedText)
+
+        lines.set(indexY, newLine)
+    }
 }
 
 private fun parse(list: List<String>): List<Connection> =
@@ -98,7 +295,7 @@ private fun parse(list: List<String>): List<Connection> =
                 error("Impossible connection to iself. Investigate. Line: $line. connector: $connector")
             }
         }
-    }
+    }.sortedBy { it.firstId }
 
 /**
  * 7-8
