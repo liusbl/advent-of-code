@@ -7,7 +7,7 @@ fun main() {
     // Started: 2026-12-06 13:42
     // Paused: 2026-12-06 14:26
     // Started: 2026-12-06 23:25
-    // Started: 2026-12-07 01:22
+    // Started: 2026-12-07 02:06
     // Solution:
     solvePart1()
 
@@ -44,18 +44,26 @@ fun solvePart1() {
 
     val ones = connectionList.take(4)
 
-    val oneConnectors = ones.map { it.secondId }
+    var grid = Grid(emptyList())
 
-    val a = oneConnectors[0]
-    val aCon = connectionList.find {
-        if (it.firstId == 1) false
+    grid = grid.putSquareOnGrid(ones)
 
-        it.firstId == a || it.secondId == a
-    }
+    println(grid.toDisplayString())
 
-    oneConnectors.forEach { oneConnector ->
-//        if ()
-    }
+//    val oneConnectors = ones.map { it.secondId }
+
+//    val a = oneConnectors[0]
+//    val aCon = connectionList.find {
+//        if (it.firstId == 1) false
+//
+//        it.firstId == a || it.secondId == a
+//    }
+//
+//    oneConnectors.forEach { oneConnector ->
+////        if ()
+//    }
+
+    connectionList.findSquare()
 
 
     val result = "result"
@@ -63,30 +71,29 @@ fun solvePart1() {
 //    println(result)
 
 
-    val grid = Grid(emptyList())
 
 //    1 3  1 2  2 1  3 1  2 4  3 4  4 3  4 2
 //    2 4  3 4  4 3  4 2  1 3  1 2  2 1  3 1
 
-    println(
-        grid.putSquareOnGrid(
-            listOf(
-                Connection(3, 4),
-                Connection(1, 2),
-                Connection(2, 4),
-                Connection(1, 3),
-            )
-        )
-            .putSquareOnGrid(
-                listOf(
-                    Connection(4, 5),
-                    Connection(5, 6),
-                    Connection(3, 4),
-                    Connection(3, 6),
-                )
-            )
-            .toDisplayString()
-    )
+//    println(
+//        grid.putSquareOnGrid(
+//            listOf(
+//                Connection(3, 4),
+//                Connection(1, 2),
+//                Connection(2, 4),
+//                Connection(1, 3),
+//            )
+//        )
+//            .putSquareOnGrid(
+//                listOf(
+//                    Connection(4, 5),
+//                    Connection(5, 6),
+//                    Connection(3, 4),
+//                    Connection(3, 6),
+//                )
+//            )
+//            .toDisplayString()
+//    )
 //
 //    println(
 //        grid.putSquareOnGrid(
@@ -136,6 +143,19 @@ fun solvePart1() {
 //            .setText(3, 2, 2, 3, "BB")
 //            .joinToString("\n")
 //    )
+}
+
+private fun List<Connection>.findSquare(firstConnected: Int, secondConnected: Int): List<Connection> {
+    this.forEach { connection ->
+
+
+
+//        if (connection != Connection(firstConnected, secondConnected) &&
+//            connection.firstId == firstConnected ||
+//
+//            )
+    }
+    return
 }
 
 private data class Grid(
@@ -319,7 +339,7 @@ private fun Grid.toDisplayString(): String {
         acc.setText(next.x, next.y, 3, 4, next.id.toString())
     }
 
-    return lines.joinToString(separator = "\n")
+    return "----\n" + lines.joinToString(separator = "\n")
 }
 
 private fun List<String>.setText(
