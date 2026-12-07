@@ -1,13 +1,17 @@
 package day06.initial
 
+import util.remove
 import util.set
 import java.io.File
+import kotlin.math.abs
 
 fun main() {
     // Started: 2026-12-06 13:42
     // Paused: 2026-12-06 14:26
     // Started: 2026-12-06 23:25
-    // Started: 2026-12-07 02:06
+    // Paused: 2026-12-07 02:06
+    // Started: 2026-12-07 15:45
+    // Paused: 2026-12-07 17:00
     // Solution:
     solvePart1()
 
@@ -31,131 +35,125 @@ fun solvePart1() {
      * 8-3
      */
 
-    val connectionList = parse(lines)
+    var connectionList = parse(lines)
 
     println(connectionList.joinToString(separator = "\n"))
 
-    // Just find connected squares and start drawing those.
-
-    // I observed that id=1 has 4 connectors on left side, so that's easy to start with.
-    // 1 connects with 366, 623, 1167 and 1544.
-    // I need to find the correct corner, therefore I need to search for a connection
-    //   between two of those four numbers.
-
-    val ones = connectionList.take(4)
+    val startingSquare = listOf(
+        Connection(1, 366),
+        Connection(1, 623),
+        Connection(366, 1009),
+        Connection(1009, 623)
+    )
 
     var grid = Grid(emptyList())
 
-    grid = grid.putSquareOnGrid(ones)
+    // This sequence should be applied to all following squares:
 
-    println(grid.toDisplayString())
-
-//    val oneConnectors = ones.map { it.secondId }
-
-//    val a = oneConnectors[0]
-//    val aCon = connectionList.find {
-//        if (it.firstId == 1) false
-//
-//        it.firstId == a || it.secondId == a
-//    }
-//
-//    oneConnectors.forEach { oneConnector ->
-////        if ()
-//    }
-
-    connectionList.findSquare()
-
-
-    val result = "result"
-
-//    println(result)
-
-
-
-//    1 3  1 2  2 1  3 1  2 4  3 4  4 3  4 2
-//    2 4  3 4  4 3  4 2  1 3  1 2  2 1  3 1
-
-//    println(
-//        grid.putSquareOnGrid(
-//            listOf(
-//                Connection(3, 4),
-//                Connection(1, 2),
-//                Connection(2, 4),
-//                Connection(1, 3),
-//            )
-//        )
-//            .putSquareOnGrid(
-//                listOf(
-//                    Connection(4, 5),
-//                    Connection(5, 6),
-//                    Connection(3, 4),
-//                    Connection(3, 6),
-//                )
-//            )
-//            .toDisplayString()
-//    )
-//
-//    println(
-//        grid.putSquareOnGrid(
-//            listOf(
-//                Connection(1, 3),
-//                Connection(1, 2),
-//                Connection(2, 4),
-//                Connection(3, 4),
-//            )
-//        ).toDisplayString()
-//    )
-//
-//    println(
-//        grid.putSquareOnGrid(
-//            listOf(
-//                Connection(1, 3),
-//                Connection(3, 4),
-//                Connection(1, 2),
-//                Connection(2, 4),
-//            )
-//        ).toDisplayString()
-//    )
-//
-//    println(
-//        grid.putSquareOnGrid(
-//            listOf(
-//                Connection(2, 4),
-//                Connection(1, 3),
-//                Connection(3, 4),
-//                Connection(1, 2),
-//            )
-//        ).toDisplayString()
-//    )
-//
-//    println(
-//        Grid(
-//            listOf(
-//                Point(-1, -2, 5),
-//                Point(2, 3, 6)
-//            )
-//        ).toDisplayString()
-//    )
-
-//    println(
-//        emptyList<String>()
-//            .setText(1, 1, 2, 3, "ABC")
-//            .setText(3, 2, 2, 3, "BB")
-//            .joinToString("\n")
-//    )
+    var nextSquare = startingSquare;
+    while (connectionList.isNotEmpty()) {
+        grid = grid.putSquareOnGrid(nextSquare)
+        println(grid.toDisplayString())
+        nextSquare.forEach { connectionList = connectionList.remove(it) }
+        nextSquare = grid.findNextSquare(connectionList)
+    }
 }
 
-private fun List<Connection>.findSquare(firstConnected: Int, secondConnected: Int): List<Connection> {
-    this.forEach { connection ->
+private fun Grid.findNextSquare(connectionList: List<Connection>): List<Connection> {
+    val grid = this
 
+    val edgeOptionList = mutableSetOf<Pair<Point, Point>>()
 
-
-//        if (connection != Connection(firstConnected, secondConnected) &&
-//            connection.firstId == firstConnected ||
-//
-//            )
+    for (point1 in grid.pointList) {
+        for (point2 in grid.pointList) {
+            if (point1.id != point2.id &&
+                (point1.x == point2.x && abs(point2.y - point1.y) == 1) ||
+                (abs(point1.x - point2.x) == 1 && point2.y == point1.y)
+            ) {
+                // They are connected - add to connectedList
+                if (isPointAtEdge(point1) && isPointAtEdge(point2)) {
+                    if (point1.id < point2.id) {
+                        edgeOptionList.add(point1 to point2)
+                    } else {
+                        edgeOptionList.add(point2 to point1)
+                    }
+                }
+            }
+        }
     }
-    return
+
+    val edge = edgeOptionList.toList()[0]
+    var res: Connection? = null
+    var resEdge1: Connection? = null
+    var resEdge2: Connection? = null
+    var resEdge3: Connection? = null
+
+    top@ for (edge in edgeOptionList) {
+        val potentialConnections = mutableSetOf<Connection>()
+
+        for (connection in connectionList) {
+            if (connection.firstId == edge.first.id || connection.secondId == edge.first.id ||
+                connection.firstId == edge.second.id || connection.secondId == edge.second.id
+            ) {
+                potentialConnections.add(connection)
+                println("Found. connection: $connection. edge: $edge")
+            }
+        }
+
+        for (potent1 in potentialConnections) {
+            for (potent2 in potentialConnections) {
+                if (potent1.secondId != potent2.secondId &&
+                    potent1.firstId != potent2.firstId &&
+                    potent1.firstId != potent2.secondId &&
+                    potent1.secondId != potent2.firstId) {
+                    val aa = potent1.secondId
+                    val bb = potent2.secondId
+                    val connectionCheck = if (aa < bb) {
+                        Connection(aa, bb)
+                    } else {
+                        Connection(bb, aa)
+                    }
+                    if (connectionList.contains(connectionCheck)) {
+                        resEdge1 = potent1
+                        resEdge2 = potent2
+                        resEdge3 = if (potent1.firstId < potent2.firstId) {
+                            Connection(potent1.firstId, potent2.firstId)
+                        } else {
+                            Connection(potent2.firstId, potent1.firstId)
+                        }
+                        res = connectionCheck
+                        break@top
+                    }
+                }
+            }
+        }
+    }
+
+    if (res == null ||
+        resEdge1 == null ||
+        resEdge2 == null ||
+        resEdge3 == null
+    ) {
+        error("Connection not found. ")
+    }
+
+    val result = listOf(
+        resEdge1, resEdge2, resEdge3, res
+    )
+
+    return result
+}
+
+private fun Grid.isPointAtEdge(point: Point): Boolean {
+    val neighbors = getPointNeighbors(point)
+    return neighbors.size < 4
+}
+
+private fun Grid.getPointNeighbors(point: Point): List<Point> {
+    return pointList.filter { searchPoint ->
+        (searchPoint.x == point.x && abs(point.y - searchPoint.y) == 1) ||
+                (abs(searchPoint.x - point.x) == 1 && point.y == searchPoint.y)
+    }
 }
 
 private data class Grid(
