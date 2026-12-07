@@ -4,6 +4,8 @@ import java.io.File
 
 fun main() {
     // Started: 2026-12-07 22:12
+    // Paused: 2026-12-07 22:46
+    // Started: 2026-12-07 23:42
     // Finished:
     // Solution:
     solvePart1()
@@ -18,9 +20,65 @@ fun solvePart1() {
     val input = File("src/jvmMain/kotlin/day07/input/input_part1_test.txt")
     val lines = input.readLines()
 
-    val locationList = parse(lines)
+    val locationList = parse(lines).toMutableList()
 
-    println(locationList.joinToString(separator = "\n"))
+    var temp = 0
+    loop@ while (true) {
+        if (temp++ > 100) {
+//            println()
+            break
+        }
+        for (index in 0 until locationList.size) {
+            val knownList = locationList.filterIsInstance<Location.Known>()
+            locationList[index] = when (val location = locationList[index]) {
+                is Location.Between -> {
+                    val foundLeft = knownList.find { it.id == location.fromId }
+                    val foundRight = knownList.find { it.id == location.toId }
+
+                    if (foundLeft != null && foundRight != null) {
+                        val (midX, midY) = findMidway(foundLeft.x, foundLeft.y, foundRight.x, foundRight.y)
+                        Location.Known(
+                            id = location.id,
+                            x = midX,
+                            y = midY
+                        )
+                    } else {
+                        location
+                    }
+                }
+
+                is Location.Relative -> {
+                    val found = knownList.find { it.id == location.toId }
+                    if (found != null) {
+                        Location.Known(
+                            id = location.id,
+                            x = found.x + location.relativeX,
+                            y = found.y + location.relativeY
+                        )
+                    } else {
+                        location
+                    }
+                }
+
+                is Location.Known -> {
+                    location
+                }
+            }
+
+            println("----------")
+            println(locationList.joinToString(separator = "\n"))
+            println("----------")
+            if (knownList.size == locationList.size) {
+                break@loop
+            }
+        }
+    }
+}
+
+private fun findMidway(x1: Int, y1: Int, x2: Int, y2: Int): Pair<Int, Int> {
+    val midX = (x1 + x2) / 2
+    val midY = (y1 + y2) / 2
+    return midX to midY
 }
 
 private sealed interface Location {
@@ -36,7 +94,7 @@ private sealed interface Location {
         override val id: String,
         val relativeX: Int,
         val relativeY: Int,
-        val to: String
+        val toId: String
     ) : Location
 
     data class Between(
@@ -61,17 +119,17 @@ private fun parse(lines: List<String>): List<Location> {
                 Location.Between(id = parts[0], fromId = fromId, toId = toId)
             }
 
-            line.contains("is") -> {
+            line.contains("is") && line.contains("from") -> {
                 val (x, y) = parts[2].split(",")
                 val relativeX = if (x.contains("+")) {
                     x.drop(1).toInt()
                 } else {
                     x.drop(1).toInt() * -1
                 }
-                val relativeY = if (x.contains("+")) {
-                    x.drop(1).toInt()
+                val relativeY = if (y.contains("+")) {
+                    y.drop(1).toInt()
                 } else {
-                    x.drop(1).toInt() * -1
+                    y.drop(1).toInt() * -1
                 }
                 Location.Relative(id = parts[0], relativeX, relativeY, parts.last())
             }
