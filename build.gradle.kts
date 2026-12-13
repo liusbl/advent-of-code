@@ -18,6 +18,10 @@ kotlin {
             kotlin.srcDir("src/jvmMain/kotlin")
         }
     }
+
+    compilerOptions {
+        freeCompilerArgs.add("-Xcontext-parameters")
+    }
 }
 
 application {
