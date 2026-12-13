@@ -15,7 +15,7 @@ repositories {
 
 dependencies {
     implementation(compose.desktop.currentOs)
-    implementation(compose.material3)  // optional: Material 3 components
+    implementation("com.jakewharton.mosaic:mosaic-runtime:0.18.0")
 }
 
 kotlin {
@@ -33,5 +33,11 @@ kotlin {
 }
 
 application {
-    mainClass.set("MainKt")
+    mainClass.set("util.MosaicMainKt")
+    applicationDefaultJvmArgs = listOf("--enable-native-access=ALL-UNNAMED") // Prevents a random mosaic warning
+}
+
+tasks.named<Sync>("installDist") {
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude { it.name.endsWith(".jar") && it.file.length() < 1024 }
 }
