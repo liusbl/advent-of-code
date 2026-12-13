@@ -1,5 +1,7 @@
 plugins {
     kotlin("jvm") version "2.3.0"
+    kotlin("plugin.compose") version "2.3.0"      // Compose compiler plugin, must match your Kotlin version
+    id("org.jetbrains.compose") version "1.10.0"  // Compose Multiplatform plugin, see note below
     application
 }
 
@@ -8,6 +10,12 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+    google()
+}
+
+dependencies {
+    implementation(compose.desktop.currentOs)
+    implementation(compose.material3)  // optional: Material 3 components
 }
 
 kotlin {
@@ -25,5 +33,5 @@ kotlin {
 }
 
 application {
-    mainClass.set("MainKt") // or `mainClass = "MainKt"`
+    mainClass.set("MainKt")
 }
