@@ -1,41 +1,25 @@
-import org.jetbrains.compose.desktop.application.dsl.TargetFormat
-
 plugins {
-    kotlin("multiplatform")
-    id("org.jetbrains.compose")
+    kotlin("jvm") version "2.3.0"
+    application
 }
 
 group = "com.liusbl"
 version = "1.0-SNAPSHOT"
 
 repositories {
-    google()
     mavenCentral()
-    maven("https://maven.pkg.jetbrains.space/public/p/compose/dev")
 }
 
 kotlin {
-    jvm {
-        jvmToolchain(11)
-        withJava()
-    }
+    jvmToolchain(24)
+
     sourceSets {
-        val jvmMain by getting {
-            dependencies {
-                implementation(compose.desktop.currentOs)
-            }
+        main {
+            kotlin.srcDir("src/jvmMain/kotlin")
         }
-        val jvmTest by getting
     }
 }
 
-compose.desktop {
-    application {
-        mainClass = "MainKt"
-        nativeDistributions {
-            targetFormats(TargetFormat.Dmg, TargetFormat.Msi, TargetFormat.Deb)
-            packageName = "advent-of-code"
-            packageVersion = "1.0.0"
-        }
-    }
+application {
+    mainClass.set("MainKt") // or `mainClass = "MainKt"`
 }
